@@ -229,6 +229,12 @@
       return '<button type="button" style="--c:' + r.color + '" data-route="' + r.id + '" aria-pressed="' + shown(r) + '">' + busIcon(r) + esc(r.short) +
         (r.service ? '' : '<small>無料</small>') + '</button>';
     }).join('');
+    // 時刻表もGPSも公開されていない路線は、地図にバスを出せないので公式の地図へ案内する
+    var free = BUS_DATA.routes.filter(function (r) { return !r.service && shown(r); });
+    $('official').innerHTML = free.length ? '<p>無料バスの現在地は公式の地図で見られます</p>' + free.map(function (r) {
+      return '<a style="--c:' + r.color + '" href="' + r.liveUrl + '" target="_blank" rel="noopener" aria-label="' + esc(r.name) + 'の現在地を公式ページで開く">' +
+        busIcon(r) + esc(r.short) + '<svg class="out" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L2 10" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>';
+    }).join('') : '';
   }
 
   var lastMinute = '';

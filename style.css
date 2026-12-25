@@ -44,7 +44,13 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 #map { position: absolute; inset: 0; background: #fff; z-index: 0; font-family: inherit; }
 /* 停留所と路線を目立たせるため、背景の地図は薄くする */
 .leaflet-tile-pane { opacity: 0.45; filter: grayscale(0.6); }
-#legend { position: absolute; left: 14px; top: 14px; z-index: 1; max-width: 310px; margin: 0; padding: 9px 14px; border-radius: 14px; background: #fff; color: #1b1c1f; box-shadow: 0 2px 12px #0002; font-size: 13px; line-height: 1.5; }
+#note { position: absolute; left: 14px; top: 14px; z-index: 1; max-width: 340px; padding: 9px 14px; border-radius: 14px; background: #fff; color: #1b1c1f; box-shadow: 0 2px 12px #0002; font-size: 13px; line-height: 1.5; }
+#note p { margin: 0; }
+#official { display: flex; flex-wrap: wrap; gap: 6px; }
+#official p { width: 100%; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e3e5; }
+#official a { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 22px; background: var(--c); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+#official .busicon { width: 26px; height: 19px; }
+#official .out { flex: none; width: 11px; height: 11px; }
 .nomap { padding: 80px 20px; color: #222; }
 .bus .busicon { width: 44px; height: 32px; filter: drop-shadow(0 2px 3px #0007); }
 #map .leaflet-bar { border: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 2px 12px #0003; }
@@ -124,7 +130,11 @@ footer { margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--line); 
   main { display: block; }
   #mapwrap { height: 44vh; min-height: 300px; margin: 0; border: 0; border-radius: 0; }
   #panel { overflow: visible; padding: 14px 16px 28px; }
-  #legend { left: 10px; right: 10px; top: 10px; max-width: none; padding: 6px 12px; }
+  /* 地図が狭いので、案内は地図の下に置く */
+  #mapwrap { height: auto; min-height: 0; overflow: visible; }
+  #map { position: relative; height: 44vh; min-height: 300px; }
+  #note { position: static; max-width: none; padding: 10px 16px; border-radius: 0; background: var(--fill); color: var(--ink); box-shadow: none; }
+  #official p { border-color: var(--line); }
 }
 @media (max-width: 380px) {
   .next li:first-child b { font-size: 68px; }
