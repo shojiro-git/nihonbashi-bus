@@ -54,9 +54,9 @@
       var g = L.layerGroup();
       // 同じ道を走る区間でも両方見えるように、Eラインは細い線で上に重ねる
       var thin = r.id === 'eline';
-      tracks[r.id] = L.polyline([], { color: r.color, weight: thin ? 3 : 6, opacity: thin ? 1 : 0.65, interactive: false }).addTo(g);
+      tracks[r.id] = L.polyline([], { color: r.color, weight: thin ? 3 : 6, opacity: thin ? 0.8 : 0.45, interactive: false }).addTo(g);
       stops.filter(function (s) { return s.route === r; }).forEach(function (s) {
-        marks[s.key] = L.circleMarker([s.lat, s.lon], { radius: 7, color: r.color, weight: 3, fillColor: '#fff', fillOpacity: 1 })
+        marks[s.key] = L.circleMarker([s.lat, s.lon], { radius: 8, color: r.color, weight: 4, fillColor: '#fff', fillOpacity: 1 })
           .bindTooltip(esc(s.name) + '（' + esc(r.short) + '）')
           .on('click', function () { select(s.key, false); })
           .addTo(g);
@@ -75,8 +75,8 @@
     });
     Object.keys(marks).forEach(function (k) {
       var on = k === state.stop;
-      marks[k].setStyle({ radius: on ? 11 : 7, fillColor: on ? find(k).route.color : '#fff' });
-      marks[k].setRadius(on ? 11 : 7);
+      marks[k].setStyle({ radius: on ? 12 : 8, fillColor: on ? find(k).route.color : '#fff' });
+      marks[k].setRadius(on ? 12 : 8);
       if (on && shown(find(k).route)) marks[k].bringToFront();
     });
   }

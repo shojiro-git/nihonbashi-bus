@@ -34,9 +34,11 @@ h1 { margin: 0; font-size: 22px; line-height: 1.3; }
 
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; }
 #mapwrap { position: relative; }
-#map { position: absolute; inset: 0; background: var(--fill); z-index: 0; }
+#map { position: absolute; inset: 0; background: #fff; z-index: 0; }
+/* 停留所と路線を目立たせるため、背景の地図は薄くする */
+.leaflet-tile-pane { opacity: 0.45; filter: grayscale(0.6); }
 #legend { position: absolute; left: 10px; top: 10px; z-index: 1; max-width: 300px; margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--bg); font-size: 13px; line-height: 1.5; }
-.nomap { padding: 80px 20px; }
+.nomap { padding: 80px 20px; color: #222; }
 .bus .busicon { width: 44px; height: 32px; filter: drop-shadow(0 1px 2px #0009); }
 
 #panel { overflow-y: auto; padding: 14px 18px 24px; border-left: 1px solid var(--line); }
