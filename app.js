@@ -138,15 +138,33 @@
       '<p class="small">停留所ごとの発車時刻は公表されていません。到着までの時間は公式の現在地でご確認ください。</p>';
   }
 
-  function tableHtml(s) {
+  // 前後の停留所。1周で2回通る停留所は前後が1つに決まらないので出さない
+  function lineHtml(s, n) {
+    var r = s.route;
+    var col = C.dayType(n.date) === 'weekday' ? 4 : 5;
+    var list = r.stops.filter(function (x) { return !r.service || x[col] !== null || x[0] === s.no; });
+    if (list[0][0] === list[list.length - 1][0]) list.pop();
+    var same = list.filter(function (x) { return x[0] === s.no; });
+    if (same.length !== 1) return '';
+    var i = list.indexOf(same[0]);
+    var short = function (name) { return esc(name.replace(/（.+）$/, '')); };
+    var side = function (x, label) {
+      return '<button type="button" data-stop="' + r.id + ':' + x[0] + '"><small>' + label + '</small>' + short(x[1]) + '</button>';
+    };
+    return '<div class="line">' + side(list[(i + list.length - 1) % list.length], '前') +
+      '<b><small>この停留所</small>' + short(s.name) + '</b>' + side(list[(i + 1) % list.length], '次') + '</div>';
+  }
+
+  function tableHtml(s, n) {
     var type = state.table;
+    var hour = type === C.dayType(n.date) ? Math.floor(n.min / 60) : -1;
     var hours = {};
     C.departures(s.route, s.no, type).forEach(function (d) {
       var h = Math.floor(d.min / 60);
       (hours[h] = hours[h] || []).push(String(d.min % 60).padStart(2, '0'));
     });
     var rows = Object.keys(hours).map(function (h) {
-      return '<tr><th scope="row">' + h + '時</th><td>' + hours[h].map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</td></tr>';
+      return '<tr' + (Number(h) === hour ? ' class="now"' : '') + '><th scope="row">' + h + '時</th><td>' + hours[h].map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</td></tr>';
     }).join('');
     var tab = function (t, label) {
       return '<button type="button" data-table="' + t + '" aria-pressed="' + (type === t) + '">' + label + '</button>';
@@ -174,13 +192,15 @@
     var r = s.route;
     var fav = state.favs.indexOf(s.key) >= 0;
     if (!state.table) state.table = C.dayType(n.date);
+    $('stop').style.setProperty('--c', r.color);
     $('stop').innerHTML =
-      '<header><div><p class="route">' + busIcon(r) + esc(r.name) + '</p><h2>' + esc(s.name) + '</h2></div>' +
+      '<div class="sign"><header><p class="route">' + busIcon(r) + esc(r.name) + '</p>' +
       '<button type="button" id="fav" aria-pressed="' + fav + '">' + (fav ? '登録済み' : 'お気に入り') + '</button></header>' +
+      '<h2>' + esc(s.name).replace(/（(.+)）$/, '<small>$1</small>') + '</h2>' +
       (r.service ? edoNext(s, n) : freeNext(r, n)) +
-      '<a class="live" style="background:' + r.color + '" href="' + r.liveUrl + '" target="_blank" rel="noopener">公式の現在地を開く</a>' +
-      '<p class="small">' + esc(r.liveNote) + '</p>' +
-      (r.service ? tableHtml(s) : '') + nearbyHtml(s) +
+      '<a class="live" href="' + r.liveUrl + '" target="_blank" rel="noopener">公式の現在地を開く</a>' +
+      '<p class="small">' + esc(r.liveNote) + '</p></div>' +
+      lineHtml(s, n) + (r.service ? tableHtml(s, n) : '') + nearbyHtml(s) +
       '<h3>路線情報</h3><p>運賃 ' + esc(r.fare) + '<br>運行 ' + esc(r.operator) +
       (r.phone ? '<br>電話 <a href="tel:' + r.phone.replace(/-/g, '') + '">' + r.phone + '</a>' : '') +
       '<br><a href="' + r.infoUrl + '" target="_blank" rel="noopener">公式のお知らせ</a></p>';
@@ -206,7 +226,7 @@
 
   function drawChips() {
     $('chips').innerHTML = BUS_DATA.routes.map(function (r) {
-      return '<button type="button" data-route="' + r.id + '" aria-pressed="' + shown(r) + '">' + busIcon(r) + esc(r.short) +
+      return '<button type="button" style="--c:' + r.color + '" data-route="' + r.id + '" aria-pressed="' + shown(r) + '">' + busIcon(r) + esc(r.short) +
         (r.service ? '' : '<small>無料</small>') + '</button>';
     }).join('');
   }
@@ -305,4 +325,7 @@
   drawMap();
   tick(true);
   setInterval(tick, 5000);
+
+  // 公開ページだけで使う。手元の確認では、古い内容が残らないように登録しない
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

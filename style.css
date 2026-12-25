@@ -1,85 +1,132 @@
+/* 選んだ停留所の路線色を --c に入れ、標識・時刻表・ボタンで共有する */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #15171c);
-  --ink: light-dark(#16181d, #f1f2f4);
-  --sub: light-dark(#555b66, #b3b8c2);
-  --line: light-dark(#d9dce2, #383c46);
-  --fill: light-dark(#f0f1f4, #242832);
+  --bg: light-dark(#fff, #17181a);
+  --ink: light-dark(#1b1c1f, #f3f3f2);
+  --sub: light-dark(#5a5d63, #b4b6ba);
+  --line: light-dark(#e2e3e5, #36383c);
+  --fill: light-dark(#f2f3f4, #26282b);
   --link: light-dark(#0b57b0, #8dbdff);
-  --head: #23294f;
+  --c: #c2255c;
+  --num: "Barlow Semi Condensed", "Zen Kaku Gothic New", sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
 body {
   margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
-  font: 16px/1.6 "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  font: 500 16px/1.6 "Zen Kaku Gothic New", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
 }
 a { color: var(--link); }
 button, input { font: inherit; color: inherit; }
-button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; }
+button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); cursor: pointer; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 p { margin: 8px 0; }
-h3 { margin: 28px 0 8px; font-size: 17px; }
+h1, h2, h3, b, summary { font-weight: 900; }
+h3 { margin: 32px 0 10px; font-size: 18px; }
 .small, footer { color: var(--sub); font-size: 14px; }
 
-#top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: var(--head); color: #fff; }
-h1 { margin: 0; font-size: 22px; line-height: 1.3; }
-#clock { flex: none; margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-#chips { display: flex; flex: none; gap: 8px; padding: 8px 16px; overflow-x: auto; border-bottom: 1px solid var(--line); }
-#chips button { display: flex; flex: none; align-items: center; gap: 8px; border-radius: 22px; }
-#chips button[aria-pressed=true] { background: var(--fill); font-weight: 700; }
-#chips button[aria-pressed=false] { color: var(--sub); text-decoration: line-through; }
-#chips small { font-size: 13px; font-weight: 400; }
+/* ---- 上部 ---- */
+#top { display: flex; flex: none; align-items: center; gap: 12px 24px; padding: 12px 20px; }
+h1 { display: flex; flex: none; align-items: center; gap: 10px; margin: 0; font-size: 22px; line-height: 1.2; }
+h1 svg { width: 44px; height: 28px; }
+#clock { flex: none; margin: 0 0 0 auto; font: 600 28px/1 var(--num); font-variant-numeric: tabular-nums; }
+#chips { display: flex; gap: 8px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+#chips button { display: flex; flex: none; align-items: center; gap: 8px; padding: 0 16px 0 12px; font-weight: 700; }
+#chips button[aria-pressed=true] { border-color: var(--c); background: var(--c); color: #fff; }
+#chips button[aria-pressed=false] { border-style: dashed; border-color: var(--sub); color: var(--sub); }
+#chips button[aria-pressed=false] .busicon { opacity: 0.45; }
+#chips small { font-size: 13px; }
 .busicon { flex: none; display: block; width: 30px; height: 22px; }
 
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; }
-#mapwrap { position: relative; }
-#map { position: absolute; inset: 0; background: #fff; z-index: 0; }
+/* ---- 地図 ---- */
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 432px; }
+#mapwrap { position: relative; margin: 0 0 20px 20px; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); isolation: isolate; }
+#map { position: absolute; inset: 0; background: #fff; z-index: 0; font-family: inherit; }
 /* 停留所と路線を目立たせるため、背景の地図は薄くする */
 .leaflet-tile-pane { opacity: 0.45; filter: grayscale(0.6); }
-#legend { position: absolute; left: 10px; top: 10px; z-index: 1; max-width: 300px; margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--bg); font-size: 13px; line-height: 1.5; }
+#legend { position: absolute; left: 14px; top: 14px; z-index: 1; max-width: 310px; margin: 0; padding: 9px 14px; border-radius: 14px; background: #fff; color: #1b1c1f; box-shadow: 0 2px 12px #0002; font-size: 13px; line-height: 1.5; }
 .nomap { padding: 80px 20px; color: #222; }
-.bus .busicon { width: 44px; height: 32px; filter: drop-shadow(0 1px 2px #0009); }
+.bus .busicon { width: 44px; height: 32px; filter: drop-shadow(0 2px 3px #0007); }
+#map .leaflet-bar { border: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 2px 12px #0003; }
+#map .leaflet-bar a { width: 44px; height: 44px; font: 500 24px/44px var(--num); color: #1b1c1f; }
+#map .leaflet-control-attribution { padding: 0 16px 0 10px; border-radius: 10px 0 0; }
+#map .leaflet-popup-content-wrapper { border-radius: 16px; }
+#map .leaflet-popup-content { font-size: 14px; line-height: 1.6; }
 
-#panel { overflow-y: auto; padding: 14px 18px 24px; border-left: 1px solid var(--line); }
-#find { display: flex; gap: 8px; }
-#q { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid var(--sub); border-radius: 8px; background: var(--bg); }
-#notices { margin-top: 12px; padding: 0 12px; border-radius: 8px; background: light-dark(#fff0b8, #4a3c08); }
-summary { padding: 9px 0; cursor: pointer; font-weight: 700; }
-#noticelist { margin: 0; padding: 0 0 12px 20px; font-size: 15px; }
-#stop > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 18px; }
-#fav { flex: none; }
-#fav[aria-pressed=true] { background: var(--fill); font-weight: 700; }
-.route { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; }
-h2 { margin: 2px 0 0; font-size: 24px; line-height: 1.3; }
-.day { margin: 10px 0 0; color: var(--sub); font-size: 14px; }
-.state { font-size: 20px; font-weight: 700; }
+/* ---- 停留所 ---- */
+#panel { overflow-y: auto; padding: 0 20px 28px; }
+#find { display: flex; gap: 8px; padding-top: 4px; }
+#q { flex: 1; min-height: 44px; padding: 0 18px; border: 1px solid var(--fill); border-radius: 22px; background: var(--fill); }
+#q::placeholder { color: var(--sub); opacity: 1; }
+#notices { margin-top: 12px; padding: 0 18px; border-radius: 22px; background: light-dark(#ffe9a8, #4a3c08); }
+summary { padding: 9px 0; cursor: pointer; }
+#noticelist { margin: 0; padding: 0 0 14px 20px; font-size: 15px; }
+
+.sign { margin-top: 14px; padding: 20px; border-radius: 24px; background: var(--c); color: #fff; }
+.sign > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sign :focus-visible { outline-color: #fff; }
+.route { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 700; }
+h2 { margin: 6px 0 0; font-size: 28px; line-height: 1.25; text-wrap: balance; word-break: auto-phrase; }
+h2 small { display: block; font-size: 16px; font-weight: 700; line-height: 1.5; }
+#fav { flex: none;padding: 0 14px; border-color: #fff; background: transparent; font-size: 14px; font-weight: 700; }
+#fav[aria-pressed=true] { background: #fff; color: var(--c); }
+.day { margin: 14px 0 0; font-size: 14px; }
+.state { font-size: 22px; font-weight: 900; line-height: 1.4; }
+.sign .small { color: #fff; }
 .next { margin: 0; padding: 0; list-style: none; }
-.next li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.next b { font-size: 21px; font-variant-numeric: tabular-nums; }
-.next li:first-child b { font-size: 30px; line-height: 1.2; }
-.next span { font-size: 14px; }
+.next li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid #fff6; }
+.next b { font: 600 26px/1.2 var(--num); font-variant-numeric: tabular-nums; }
+.next span { font-size: 14px; line-height: 1.4; }
 .next em, .list em { font-style: normal; font-weight: 700; white-space: nowrap; }
-.live { display: block; margin-top: 16px; padding: 12px; border-radius: 8px; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
-.seg { display: flex; margin-bottom: 8px; }
-.seg button { flex: 1; border-radius: 0; }
-.seg button:first-child { border-radius: 8px 0 0 8px; }
-.seg button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
-.seg button[aria-pressed=true] { background: var(--head); color: #fff; font-weight: 700; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; }
-th { width: 64px; background: var(--fill); }
-td span { display: inline-block; width: 42px; }
-.list { margin: 0; padding: 0; list-style: none; }
-.list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; }
-.list span { flex: 1; line-height: 1.4; }
-.list small { display: block; color: var(--sub); font-size: 13px; }
-footer { margin-top: 32px; border-top: 1px solid var(--line); }
+.next li:first-child { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 0 0 14px; border: 0; }
+.next li:first-child b { font-size: 84px; line-height: 1; letter-spacing: -0.02em; }
+.next li:first-child em { font-size: 22px; font-weight: 900; }
+.next li:first-child span { grid-row: 2; grid-column: 1 / -1; font-size: 15px; font-weight: 700; }
+.live { display: grid; place-items: center; min-height: 48px; margin-top: 14px; padding: 8px 16px; border-radius: 24px; background: #fff; color: var(--c); font-weight: 900; text-decoration: none; }
 
+/* 前後の停留所 */
+.line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
+.line > * { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-wrap: anywhere; min-height: 72px; padding: 30px 6px 0; border: 0; border-radius: 12px; background: none; font-size: 14px; line-height: 1.35; text-align: center; }
+.line > *::before { content: ""; position: absolute; top: 11px; left: 0; right: 0; height: 6px; background: var(--c); opacity: 0.45; }
+.line > *::after { content: ""; position: absolute; top: 5px; left: calc(50% - 9px); width: 18px; height: 18px; border: 4px solid var(--c); border-radius: 50%; background: #fff; }
+.line > b::after { top: 2px; left: calc(50% - 12px); width: 24px; height: 24px; background: var(--c); }
+.line small { display: block; color: var(--sub); font-size: 13px; font-weight: 500; }
+
+/* ---- 時刻表 ---- */
+.seg { display: flex; margin-bottom: 12px; padding: 4px; border-radius: 26px; background: var(--fill); }
+.seg button { flex: 1; border: 0; background: transparent; font-weight: 700; }
+.seg button[aria-pressed=true] { background: var(--c); color: #fff; }
+table { width: 100%; border-collapse: collapse; font: 500 19px/1.4 var(--num); font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+th { width: 72px; font-weight: 600; }
+td span { display: inline-block; width: 46px; }
+.now th, .now td { border-color: transparent; background: var(--c); color: #fff; }
+.now th { border-radius: 12px 0 0 12px; }
+.now td { border-radius: 0 12px 12px 0; }
+
+.list { margin: 0; padding: 0; list-style: none; }
+.list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; }
+.list span { flex: 1; font-weight: 700; line-height: 1.4; }
+.list small { display: block; color: var(--sub); font-size: 13px; font-weight: 500; }
+footer { margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+@media (hover: hover) {
+  .list button:hover, .line button:hover { background: var(--fill); }
+}
+@media (max-width: 1000px) {
+  #top { flex-wrap: wrap; }
+  #chips { order: 3; width: calc(100% + 40px); margin: 0 -20px; padding-inline: 20px; }
+}
 @media (max-width: 760px) {
   html, body { height: auto; }
+  #top { gap: 8px 12px; padding: 10px 16px; }
+  #chips { width: calc(100% + 32px); margin: 0 -16px; padding-inline: 16px; }
   main { display: block; }
-  #mapwrap { height: 44vh; min-height: 280px; }
-  #panel { overflow: visible; border-left: 0; padding-inline: 16px; }
-  #legend { right: 10px; max-width: none; padding: 5px 10px; }
+  #mapwrap { height: 44vh; min-height: 300px; margin: 0; border: 0; border-radius: 0; }
+  #panel { overflow: visible; padding: 14px 16px 28px; }
+  #legend { left: 10px; right: 10px; top: 10px; max-width: none; padding: 6px 12px; }
+}
+@media (max-width: 380px) {
+  .next li:first-child b { font-size: 68px; }
+  h2 { font-size: 22px; }
 }
