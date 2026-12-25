@@ -1,5 +1,5 @@
 // 時刻表の計算。画面には触れない純粋な関数だけを置きます (tests/ から検証)。
-var BusCore = (function (data) {
+var BusCore = (function (data, paths) {
   function toMin(hhmm) {
     var p = hhmm.split(':');
     return Number(p[0]) * 60 + Number(p[1]);
@@ -74,19 +74,41 @@ var BusCore = (function (data) {
     return out.sort(function (a, b) { return a.min - b.min; });
   }
 
-  // 時刻表どおりに走っている場合の推定位置 (停留所間は直線で補間)
+  // 経路の起点から m メートル進んだ地点
+  function along(path, m) {
+    if (!path.sum) {
+      path.sum = [0];
+      for (var i = 1; i < path.line.length; i++) {
+        var a = path.line[i - 1];
+        var b = path.line[i];
+        path.sum.push(path.sum[i - 1] + distance(a[0], a[1], b[0], b[1]));
+      }
+    }
+    var k = 1;
+    while (k < path.sum.length - 1 && path.sum[k] < m) k++;
+    var p = path.line[k - 1];
+    var q = path.line[k];
+    var t = Math.max(0, Math.min(1, (m - path.sum[k - 1]) / (path.sum[k] - path.sum[k - 1])));
+    return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  }
+
+  // 時刻表どおりに走っている場合の推定位置。停留所の間は経路に沿って等速とみなす
   function estimate(r, date, min) {
     if (!r.service) return [];
     var out = [];
+    var path = paths[r.id][dayType(date)];
     trips(r, dayType(date), date).forEach(function (calls) {
       for (var i = 0; i < calls.length - 1; i++) {
         var a = calls[i];
         var b = calls[i + 1];
         if (min < a.min || min >= b.min) continue;
+        // 迂回で停留所を飛ばす区間は、通る道が分からないので表示しない
+        if (path.at.slice(a.stop + 1, b.stop).some(function (m) { return m !== null; })) return;
         var t = (min - a.min) / (b.min - a.min);
+        var pos = along(path, path.at[a.stop] + (path.at[b.stop] - path.at[a.stop]) * t);
         var p = r.stops[a.stop];
         var q = r.stops[b.stop];
-        out.push({ lat: p[2] + (q[2] - p[2]) * t, lon: p[3] + (q[3] - p[3]) * t, from: p[1], to: q[1], arrive: b.min });
+        out.push({ lat: pos[0], lon: pos[1], from: p[1], to: q[1], arrive: b.min });
         return;
       }
     });
@@ -128,6 +150,6 @@ var BusCore = (function (data) {
 
   return {
     toMin: toMin, toTime: toTime, tokyo: tokyo, addDays: addDays, dayType: dayType, route: route, trips: trips,
-    departures: departures, estimate: estimate, freeStatus: freeStatus, distance: distance, allStops: allStops
+    departures: departures, along: along, estimate: estimate, freeStatus: freeStatus, distance: distance, allStops: allStops
   };
-})(BUS_DATA);
+})(BUS_DATA, BUS_PATHS);

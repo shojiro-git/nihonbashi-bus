@@ -24,12 +24,20 @@
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
   }
-  function dot(r) { return '<i class="dot" style="background:' + r.color + '"></i>'; }
+  // 路線の色で塗ったバスのアイコン
+  function busIcon(r) {
+    return '<svg class="busicon" viewBox="0 0 36 26" aria-hidden="true" style="color:' + r.color + '">' +
+      '<path d="M5 2h25a4 4 0 0 1 4 4v15H2V5a3 3 0 0 1 3-3z" fill="currentColor" stroke="#fff" stroke-width="2"/>' +
+      '<path d="M5 6h6v6H5zM13 6h6v6h-6zM21 6h5v12h-5zM28 6h2a1 1 0 0 1 1 1v6h-3z" fill="#fff"/>' +
+      '<circle cx="10" cy="21" r="3.5" fill="#222" stroke="#fff" stroke-width="1.5"/>' +
+      '<circle cx="27" cy="21" r="3.5" fill="#222" stroke="#fff" stroke-width="1.5"/></svg>';
+  }
   function shown(r) { return state.hidden.indexOf(r.id) < 0; }
 
   // ---- 地図 ----
   var map = null;
   var lines = {};
+  var tracks = {};
   var busLayer = null;
   var marks = {};
   var me = null;
@@ -40,13 +48,13 @@
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
       maxZoom: 18, minZoom: 12,
-      attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'
+      attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a> | 経路 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
     }).addTo(map);
     BUS_DATA.routes.forEach(function (r) {
       var g = L.layerGroup();
-      var path = r.stops.map(function (s) { return [s[2], s[3]]; });
-      if (!r.service) path.push(path[0]);
-      L.polyline(path, { color: r.color, weight: 3, opacity: 0.45, dashArray: '2 7', interactive: false }).addTo(g);
+      // 同じ道を走る区間でも両方見えるように、Eラインは細い線で上に重ねる
+      var thin = r.id === 'eline';
+      tracks[r.id] = L.polyline([], { color: r.color, weight: thin ? 3 : 6, opacity: thin ? 1 : 0.65, interactive: false }).addTo(g);
       stops.filter(function (s) { return s.route === r; }).forEach(function (s) {
         marks[s.key] = L.circleMarker([s.lat, s.lon], { radius: 7, color: r.color, weight: 3, fillColor: '#fff', fillOpacity: 1 })
           .bindTooltip(esc(s.name) + '（' + esc(r.short) + '）')
@@ -60,7 +68,9 @@
 
   function drawMap() {
     if (!map) return;
+    var type = C.dayType(now().date);
     BUS_DATA.routes.forEach(function (r) {
+      tracks[r.id].setLatLngs((BUS_PATHS[r.id][type] || BUS_PATHS[r.id].all).line);
       if (shown(r)) lines[r.id].addTo(map); else lines[r.id].remove();
     });
     Object.keys(marks).forEach(function (k) {
@@ -77,8 +87,8 @@
     BUS_DATA.routes.filter(shown).forEach(function (r) {
       C.estimate(r, n.date, n.min).forEach(function (b) {
         var icon = L.divIcon({
-          className: 'bus', iconSize: [38, 26], iconAnchor: [19, 13],
-          html: '<span style="--c:' + r.color + '">推定</span>'
+          className: 'bus', iconSize: [44, 32], iconAnchor: [22, 16],
+          html: busIcon(r)
         });
         L.marker([b.lat, b.lon], { icon: icon, zIndexOffset: 500, title: r.name + ' 推定位置' })
           .bindPopup('<b>' + esc(r.name) + '</b><br>' + esc(b.from) + ' → ' + esc(b.to) + '<br>' + C.toTime(b.arrive) +
@@ -155,7 +165,7 @@
   }
 
   function item(s, d) {
-    return '<li><button type="button" data-stop="' + s.key + '">' + dot(s.route) + '<span>' + esc(s.name) + '<small>' + esc(s.route.name) +
+    return '<li><button type="button" data-stop="' + s.key + '">' + busIcon(s.route) + '<span>' + esc(s.name) + '<small>' + esc(s.route.name) +
       '</small></span>' + (d === undefined ? '' : '<em>' + (d < 5 ? '同じ場所' : '約' + Math.max(10, Math.round(d / 10) * 10) + 'm') + '</em>') + '</button></li>';
   }
 
@@ -165,7 +175,7 @@
     var fav = state.favs.indexOf(s.key) >= 0;
     if (!state.table) state.table = C.dayType(n.date);
     $('stop').innerHTML =
-      '<header><div><p class="route">' + dot(r) + esc(r.name) + '</p><h2>' + esc(s.name) + '</h2></div>' +
+      '<header><div><p class="route">' + busIcon(r) + esc(r.name) + '</p><h2>' + esc(s.name) + '</h2></div>' +
       '<button type="button" id="fav" aria-pressed="' + fav + '">' + (fav ? '登録済み' : 'お気に入り') + '</button></header>' +
       (r.service ? edoNext(s, n) : freeNext(r, n)) +
       '<a class="live" style="background:' + r.color + '" href="' + r.liveUrl + '" target="_blank" rel="noopener">公式の現在地を開く</a>' +
@@ -196,7 +206,7 @@
 
   function drawChips() {
     $('chips').innerHTML = BUS_DATA.routes.map(function (r) {
-      return '<button type="button" data-route="' + r.id + '" aria-pressed="' + shown(r) + '">' + dot(r) + esc(r.short) +
+      return '<button type="button" data-route="' + r.id + '" aria-pressed="' + shown(r) + '">' + busIcon(r) + esc(r.short) +
         (r.service ? '' : '<small>無料</small>') + '</button>';
     }).join('');
   }
@@ -208,6 +218,7 @@
     drawBuses(n);
     var minute = n.date + C.toTime(n.min);
     if (force || minute !== lastMinute) {
+      if (lastMinute.slice(0, 10) !== n.date) drawMap();
       lastMinute = minute;
       drawStop(n);
       drawNotices(n);

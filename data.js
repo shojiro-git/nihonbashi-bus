@@ -199,7 +199,7 @@ var BUS_DATA = {
 // 2024年以降に追加・変更された南循環の停留所は、元から世界測地系で掲載されている。
 BUS_DATA.routes.forEach(function (r) {
   if (!r.service) return;
-  var already = r.id === 'south' ? ['9', '18', '19', '20', '21', '22', '23'] : [];
+  var already = r.id === 'south' ? ['9', '14', '18', '19', '20', '21', '22', '23'] : [];
   r.stops.forEach(function (s) {
     if (already.indexOf(s[0]) >= 0) return;
     var lat = s[2];

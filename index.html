@@ -17,7 +17,7 @@
 <main>
   <section id="mapwrap" aria-label="地図">
     <div id="map"></div>
-    <p id="legend">「推定」は江戸バスの時刻表から計算した位置です。GPSの現在地は公式サイトで見られます。</p>
+    <p id="legend">バスのアイコンは、江戸バスの時刻表から計算した推定位置です。GPSの現在地は公式サイトで見られます。</p>
   </section>
   <section id="panel" aria-label="停留所の情報">
     <div id="find">
@@ -30,13 +30,14 @@
     <div id="favs"></div>
     <footer>
       <p>個人が作成した非公式アプリです。データの確認日は<span id="checked"></span>です。道路状況による遅れや、その後の変更は反映されません。</p>
-      <p>地図の点線は停留所を直線で結んだもので、実際の走行経路ではありません。</p>
+      <p>地図の線は通常の走行経路です。工事や行事による迂回は反映されません。経路データ: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>（ODbL、公式の路線図と照合して加工）</p>
       <p>出典: <a href="https://catalog.data.metro.tokyo.lg.jp/dataset/t131024d0000000001">中央区「江戸バス運行概要」</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY</a>、加工して使用）、<a href="https://www.city.chuo.lg.jp/a0035/kurashi/koutsuu/koukyoukoutsuu/edobasu/20151201_unnkougaiyou.html">江戸バス時刻表</a>、<a href="https://www.hinomaru-bus.co.jp/free-shuttle/">日の丸自動車興業 無料巡回バス</a></p>
     </footer>
   </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="data.js"></script>
+<script src="paths.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 </body>

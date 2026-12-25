@@ -31,8 +31,11 @@
 
 中央区の CSV は、停留所の座標に旧日本測地系と世界測地系が混在しています。`data.js` の末尾で世界測地系にそろえているので、座標を差し替えるときは確認してください。
 
+走行経路は `paths.js` にあります。OpenStreetMap の路線データを、江戸バスマップと日の丸自動車興業の路線図に照合してつないだものです。停留所を増減したら、`at`（起点からの距離）も同じ並びで直してください。
+
 ## 出典
 
+- 走行経路: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL 1.0。`paths.js` は同じライセンスの派生データ）
 - [中央区「江戸バス運行概要」](https://catalog.data.metro.tokyo.lg.jp/dataset/t131024d0000000001)（CC BY、加工して使用）
 - [江戸バス 運行概要・時刻表](https://www.city.chuo.lg.jp/a0035/kurashi/koutsuu/koukyoukoutsuu/edobasu/20151201_unnkougaiyou.html)（令和7年8月2日改正版）
 - [日の丸自動車興業 無料巡回バス](https://www.hinomaru-bus.co.jp/free-shuttle/)
